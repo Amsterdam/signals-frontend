@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2024 Gemeente Amsterdam
-import { useEffect } from 'react'
+import { useCallback, useEffect } from 'react'
 
 import { useDispatch } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -14,29 +14,36 @@ export const useApiHealthCheck = async () => {
   const location = useLocation()
   const navigate = useNavigate()
 
-  useEffect(() => {
-    async function checkHealth() {
-      try {
-        const response = await fetch(`${configuration.apiBaseUrl}/signals/`, {
-          method: 'HEAD',
-        })
+  const checkHealth = useCallback(async () => {
+    try {
+      const response = await fetch(`${configuration.apiBaseUrl}/signals/`, {
+        method: 'HEAD',
+      })
 
-        if (response.status === 503) {
+      switch (response.status) {
+        case 200:
+          navigate('/')
+          break
+        case 503:
           navigate('/onderhoud')
-        }
-      } catch (error) {
-        dispatch(
-          showGlobalNotification({
-            title: 'Er kon geen health check worden uitgevoerd op de API.',
-            variant: VARIANT_ERROR,
-            type: TYPE_LOCAL,
-          })
-        )
+          break
+        default:
+          break
       }
+    } catch (error) {
+      dispatch(
+        showGlobalNotification({
+          title: 'Er kon geen health check worden uitgevoerd op de API.',
+          variant: VARIANT_ERROR,
+          type: TYPE_LOCAL,
+        })
+      )
     }
-
-    checkHealth()
   }, [dispatch, navigate])
+
+  useEffect(() => {
+    checkHealth()
+  }, [checkHealth])
 
   if (location.pathname.includes('/onderhoud')) return null
 }
