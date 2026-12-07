@@ -16,7 +16,7 @@ describe('MaintenancePage', () => {
     expect(screen.getByText('Tijdelijk niet te gebruiken')).toBeInTheDocument()
     expect(
       screen.getByText(
-        'Wij zijn dit formulier aan het verbeteren. Daarom kunt u het formulier korte tijd niet gebruiken. Probeer het later nog eens.'
+        'U kunt nu geen melding doen. Wij werken op dit moment aan de website. Vanaf 14.00 uur werkt het formulier weer.'
       )
     ).toBeInTheDocument()
   })
