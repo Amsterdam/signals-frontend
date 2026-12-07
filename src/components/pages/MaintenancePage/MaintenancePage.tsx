@@ -2,8 +2,7 @@
 // Copyright (C) 2024 Gemeente Amsterdam
 import type { FunctionComponent } from 'react'
 
-import { Alert } from '@amsterdam/asc-ui'
-
+import { StyledAlert } from './styled'
 import BasePage from '../BasePage'
 
 const MaintenancePage: FunctionComponent = () => (
@@ -11,10 +10,10 @@ const MaintenancePage: FunctionComponent = () => (
     documentTitle="Onderhoudspagina"
     pageTitle={'Melding openbare ruimte en overlast'}
   >
-    <Alert
+    <StyledAlert
       level="error"
       heading="Tijdelijk niet te gebruiken"
-      content="Wij zijn dit formulier aan het verbeteren. Daarom kunt u het formulier korte tijd niet gebruiken. Probeer het later nog eens."
+      content="U kunt nu geen melding doen. Wij werken op dit moment aan de website. Vanaf 14.00 uur werkt het formulier weer."
     />
   </BasePage>
 )
