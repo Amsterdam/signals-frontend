@@ -7,6 +7,7 @@ import { ascDefaultTheme, breakpoint, Paragraph } from '@amsterdam/asc-ui/lib'
 import { FormProvider, useForm } from 'react-hook-form'
 
 import { FrontPageAlert } from 'components/FrontPageAlert'
+import { FrontPageMessage } from 'components/FrontPageMessage'
 import LoadingIndicator from 'components/LoadingIndicator'
 import AppContext from 'containers/App/context'
 import type {
@@ -113,6 +114,8 @@ const IncidentWizard: FC<IncidentWizardProps> = ({
                     return previewFactory || form || formFactory ? (
                       <>
                         <FrontPageAlert />
+                        <FrontPageMessage />
+
                         <StepWrapper showProgress={showProgress}>
                           <Header>
                             <StyledH1>
