@@ -3,6 +3,7 @@
 
 import { act, render, screen } from '@testing-library/react'
 
+import type configurationType from 'shared/services/configuration/__mocks__/configuration'
 import configuration from 'shared/services/configuration/configuration'
 
 import { FrontPageMessage } from './FrontPageMessage'
@@ -10,12 +11,18 @@ import { history, withAppContext } from '../../test/utils'
 
 jest.mock('shared/services/configuration/configuration')
 
+const mockConfiguration = configuration as typeof configurationType
+
 describe('src/components/FrontPageMessage', () => {
   beforeEach(() => {
     configuration.language.frontPageMessage = {
       text: 'Message text',
       heading: 'Message heading',
     }
+  })
+
+  afterEach(() => {
+    mockConfiguration.__reset()
   })
 
   it.each([
