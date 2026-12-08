@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 // Copyright (C) 2024 Gemeente Amsterdam
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useDispatch } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -9,22 +9,26 @@ import { showGlobalNotification } from 'containers/App/actions'
 import { TYPE_LOCAL, VARIANT_ERROR } from 'containers/Notification/constants'
 import configuration from 'shared/services/configuration/configuration'
 
-export const useApiHealthCheck = async () => {
+const MAINTENANCE_PATH = '/onderhoud'
+
+export const useApiHealthCheck = () => {
   const dispatch = useDispatch()
-  const location = useLocation()
+  const { pathname } = useLocation()
   const navigate = useNavigate()
+  const [status, setStatus] = useState<number | null>(null)
+
+  const isMaintenancePage = pathname.includes(MAINTENANCE_PATH)
 
   useEffect(() => {
-    async function checkHealth() {
-      try {
-        const response = await fetch(`${configuration.apiBaseUrl}/signals/`, {
-          method: 'HEAD',
-        })
+    let cancelled = false
 
-        if (response.status === 503) {
-          navigate('/onderhoud')
-        }
-      } catch (error) {
+    fetch(`${configuration.apiBaseUrl}/signals/`, { method: 'HEAD' })
+      .then((response) => {
+        if (!cancelled) setStatus(response.status)
+      })
+      .catch(() => {
+        if (cancelled) return
+
         dispatch(
           showGlobalNotification({
             title: 'Er kon geen health check worden uitgevoerd op de API.',
@@ -32,11 +36,15 @@ export const useApiHealthCheck = async () => {
             type: TYPE_LOCAL,
           })
         )
-      }
+      })
+
+    return () => {
+      cancelled = true
     }
+  }, [dispatch])
 
-    checkHealth()
-  }, [dispatch, navigate])
-
-  if (location.pathname.includes('/onderhoud')) return null
+  useEffect(() => {
+    if (status === 200 && isMaintenancePage) navigate('/')
+    if (status === 503 && !isMaintenancePage) navigate(MAINTENANCE_PATH)
+  }, [status, isMaintenancePage, navigate])
 }
