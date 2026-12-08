@@ -3,26 +3,83 @@
 
 import { act, render, screen } from '@testing-library/react'
 
+import configuration from 'shared/services/configuration/configuration'
+
 import { FrontPageMessage } from './FrontPageMessage'
 import { history, withAppContext } from '../../test/utils'
 
+jest.mock('shared/services/configuration/configuration')
+
 describe('src/components/FrontPageMessage', () => {
-  it('renders on the wizard-step-1 page', () => {
-    const { rerender } = render(withAppContext(<FrontPageMessage />))
-
-    act(() => {
-      history.push('/incident/beschrijf')
-    })
-
-    rerender(withAppContext(<FrontPageMessage />))
-
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Gepland onderhoud op maandag 14 december'
-    )
-    expect(screen.getByRole('alert')).toHaveTextContent(
-      'Op maandag 14 december werken wij aan deze website. Dit is tussen 12.00 en 14.00 uur. U kunt dan geen melding doen via dit formulier.'
-    )
+  beforeEach(() => {
+    configuration.language.frontPageMessage = {
+      text: 'Message text',
+      heading: 'Message heading',
+    }
   })
+
+  it.each([
+    ['Message text', 'Message heading'],
+    ['Message text', ''],
+    ['', 'Message heading'],
+  ])(
+    'renders text %p and heading %p on the wizard-step-1 page',
+    (text, heading) => {
+      configuration.language.frontPageMessage = { text, heading }
+
+      const { rerender } = render(withAppContext(<FrontPageMessage />))
+
+      act(() => {
+        history.push('/incident/beschrijf')
+      })
+
+      rerender(withAppContext(<FrontPageMessage />))
+
+      expect(screen.getByRole('alert').textContent).toBe(`${heading}${text}`)
+    }
+  )
+
+  it.each([
+    ['text', 'Message heading'],
+    ['heading', 'Message text'],
+  ])(
+    'renders the remaining content when %s is undefined',
+    (field, expected) => {
+      Reflect.deleteProperty(configuration.language.frontPageMessage, field)
+
+      act(() => {
+        history.push('/incident/beschrijf')
+      })
+
+      render(withAppContext(<FrontPageMessage />))
+
+      expect(screen.getByRole('alert').textContent).toBe(expected)
+    }
+  )
+
+  it.each(['empty', 'missing', 'missing fields'])(
+    'does not render with %s configuration',
+    (state) => {
+      configuration.language.frontPageMessage = { text: '', heading: '' }
+      if (state === 'missing') {
+        Reflect.deleteProperty(configuration.language, 'frontPageMessage')
+      } else if (state === 'missing fields') {
+        Reflect.deleteProperty(configuration.language.frontPageMessage, 'text')
+        Reflect.deleteProperty(
+          configuration.language.frontPageMessage,
+          'heading'
+        )
+      }
+
+      act(() => {
+        history.push('/incident/beschrijf')
+      })
+
+      render(withAppContext(<FrontPageMessage />))
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    }
+  )
 
   it('does not render on other pages', () => {
     const { rerender } = render(withAppContext(<FrontPageMessage />))

@@ -53,7 +53,15 @@
     "siteTitle": "Signalen",
     "smallHeaderTitle": "Signalen",
     "title": "Signalen",
-    "urgentContactInfo": "Voor spoedeisende zaken kunt u ook telefonisch contact opnemen."
+    "urgentContactInfo": "Voor spoedeisende zaken kunt u ook telefonisch contact opnemen.",
+    "frontPageMessage": {
+      "text": "",
+      "heading": ""
+    },
+    "maintenancePage": {
+      "text": "",
+      "heading": ""
+    }
   },
   "links": {
     "about": "",

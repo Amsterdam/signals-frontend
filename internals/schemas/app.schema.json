@@ -252,6 +252,9 @@
           "description": "The label for the district (stadsdeel/wijk)",
           "type": "string"
         },
+        "frontPageMessage": {
+          "$ref": "#/definitions/FrontPageMessage"
+        },
         "headerTitle": {
           "description": "The title to show in the header of the application, next to the logo",
           "type": "string"
@@ -267,6 +270,9 @@
         "logoDescription": {
           "description": "ARIA description for the site logo",
           "type": "string"
+        },
+        "maintenancePage": {
+          "$ref": "#/definitions/MaintenancePage"
         },
         "mapDescription": {
           "description": "ARIA description for the map input",
@@ -774,6 +780,34 @@
         }
       },
       "title": "FrontPageAlert"
+    },
+    "FrontPageMessage": {
+      "description": "Optional information message shown on wizard-step-1 page. Heading and text can be provided independently. If both are missing or empty, no message is shown.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "title": "FrontPageMessage"
+    },
+    "MaintenancePage": {
+      "description": "Optional maintenance page message. Heading and text can be provided independently. Missing or empty values use the application's defaults.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        }
+      },
+      "title": "MaintenancePage"
     },
     "Piwik": {
       "type": "object",
