@@ -94,6 +94,7 @@ const baseConfig = /** @type { import('webpack').Configuration } */ {
       FRONTEND_TAG: JSON.stringify(process.env.FRONTEND_TAG) || 'dummy',
       DOMAIN_TAG: JSON.stringify(process.env.DOMAIN_TAG) || 'dummy',
       BUILD_ENV: JSON.stringify(process.env.BUILD_ENV) || 'development',
+      HANDLING_MESSAGE_EXTRA_MARKDOWN: '',
     }),
 
     new MiniCssExtractPlugin({

@@ -35,6 +35,16 @@ You can use the environment variable `CONFIG` to specify a different filename in
 CONFIG=app.municipality.json npm start
 ```
 
+Optionally, add Markdown below the handling message on the incident confirmation page by setting `HANDLING_MESSAGE_EXTRA_MARKDOWN` at build time. Use a Markdown heading for the title and a paragraph for the text, for example:
+
+```bash
+HANDLING_MESSAGE_EXTRA_MARKDOWN='### Extra informatie
+
+Bekijk [de website](https://example.com).' npm run build
+```
+
+For Docker builds, pass the same value as a build argument: `--build-arg HANDLING_MESSAGE_EXTRA_MARKDOWN="..."`. If it is unset or empty, nothing extra is rendered.
+
 ## Unit tests
 
 Run the unit tests and generate a coverage report with:

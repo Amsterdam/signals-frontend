@@ -42,8 +42,10 @@ interface HandlingMessageProps {
   parent: Record<string, any>
 }
 
-const HandlingMessage: FC<HandlingMessageProps> = ({ meta, parent }) =>
-  meta.isVisible ? (
+const HandlingMessage: FC<HandlingMessageProps> = ({ meta, parent }) => {
+  const extraMarkdown = process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN
+
+  return meta.isVisible ? (
     <div>
       <Heading as="h2" styleAs="h3">
         {meta.title}
@@ -52,7 +54,14 @@ const HandlingMessage: FC<HandlingMessageProps> = ({ meta, parent }) =>
       {meta.key &&
         isString(meta.key) &&
         renderText(meta.key, meta.name, parent)}
+
+      {extraMarkdown && (
+        <ReactMarkdown allowedElements={['a', 'p', 'h2', 'h3', 'strong', 'em']}>
+          {extraMarkdown}
+        </ReactMarkdown>
+      )}
     </div>
   ) : null
+}
 
 export default HandlingMessage
