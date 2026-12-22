@@ -8,6 +8,8 @@ import get from 'lodash/get'
 import isString from 'lodash/isString'
 import ReactMarkdown from 'react-markdown'
 
+import configuration from 'shared/services/configuration/configuration'
+
 const renderText = (
   key: string,
   name: string,
@@ -43,7 +45,7 @@ interface HandlingMessageProps {
 }
 
 const HandlingMessage: FC<HandlingMessageProps> = ({ meta, parent }) => {
-  const extraMarkdown = process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN
+  const extraMarkdown = configuration.handlingMessageExtraMd
 
   return meta.isVisible ? (
     <div>

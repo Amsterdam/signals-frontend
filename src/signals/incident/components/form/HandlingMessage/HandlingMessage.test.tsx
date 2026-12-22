@@ -2,9 +2,21 @@
 // Copyright (C) 2021 Gemeente Amsterdam
 import { screen, render } from '@testing-library/react'
 
+import configuration from 'shared/services/configuration/configuration'
+
 import HandlingMessage from './HandlingMessage'
 
+jest.mock('shared/services/configuration/configuration')
+
 describe('Form component <HandlingMessage />', () => {
+  beforeEach(() => {
+    configuration.handlingMessageExtraMd = ''
+  })
+
+  afterEach(() => {
+    configuration.handlingMessageExtraMd = ''
+  })
+
   const incidentContainer = {
     incident: {
       handling_message: 'Jaaaaa!\n\nNeee!',
@@ -31,6 +43,8 @@ describe('Form component <HandlingMessage />', () => {
     expect(screen.getByRole('heading', { name: 'Foo!' })).toBeInTheDocument()
     expect(screen.getByText('Jaaaaa!')).toBeInTheDocument()
     expect(screen.getByText('Neee!')).toBeInTheDocument()
+    expect(screen.getAllByRole('heading')).toHaveLength(1)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('should render empty correctly with no handling message', () => {
@@ -97,42 +111,39 @@ describe('Form component <HandlingMessage />', () => {
     expect(screen.queryByRole('link')).toHaveAttribute('href', link)
   })
 
-  it('renders optional build-time Markdown below the handling message', () => {
-    const previousValue = process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN
-    process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN =
+  it('renders optional runtime-configured Markdown below the handling message', () => {
+    configuration.handlingMessageExtraMd =
       '### Extra informatie\n\nBekijk [de website](https://example.com).'
 
-    try {
-      render(
-        <HandlingMessage
-          meta={{
-            name: 'handling_message',
-            title: 'Foo!',
-            key: 'incident.handling_message',
-            isVisible: true,
-          }}
-          parent={{
-            meta: {
-              incidentContainer,
-            },
-          }}
-        />
-      )
+    render(
+      <HandlingMessage
+        meta={{
+          name: 'handling_message',
+          title: 'Foo!',
+          key: 'incident.handling_message',
+          isVisible: true,
+        }}
+        parent={{
+          meta: {
+            incidentContainer,
+          },
+        }}
+      />
+    )
 
-      expect(
-        screen.getByRole('heading', { name: 'Extra informatie', level: 3 })
-      ).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: 'de website' })).toHaveAttribute(
-        'href',
-        'https://example.com'
-      )
-    } finally {
-      if (previousValue === undefined) {
-        delete process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN
-      } else {
-        process.env.HANDLING_MESSAGE_EXTRA_MARKDOWN = previousValue
-      }
-    }
+    const extraHeading = screen.getByRole('heading', {
+      name: 'Extra informatie',
+      level: 3,
+    })
+    expect(extraHeading).toBeInTheDocument()
+    expect(
+      screen.getByText('Neee!').compareDocumentPosition(extraHeading) &
+        Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'de website' })).toHaveAttribute(
+      'href',
+      'https://example.com'
+    )
   })
 
   it('does not convert unallowed Markdown', () => {
