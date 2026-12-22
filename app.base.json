@@ -1,6 +1,7 @@
 {
   "apiBaseUrl": "http://localhost:8000",
   "areaTypeCodeForDistrict": "district",
+  "handlingMessageExtraMd": "",
   "featureFlags": {
     "appMode": false,
     "assignSignalToDepartment": false,

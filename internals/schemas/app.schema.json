@@ -15,6 +15,10 @@
           "description": "The area_type_code that is being used as districts, fetched from the areas endpoint (when [fetchDistrictsFromBackend](#fetchDistrictsFromBackend) is set to true).",
           "type": "string"
         },
+        "handlingMessageExtraMd": {
+          "description": "Optional Markdown shown below the handling message on the incident confirmation page.",
+          "type": "string"
+        },
         "featureFlags": {
           "$ref": "#/definitions/FeatureFlags"
         },
