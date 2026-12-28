@@ -59,19 +59,32 @@ describe('<ChildIncidentHistory />', () => {
   })
 
   describe('incident has no history', () => {
-    it('should render nothing', () => {
-      render(
-        withAppContext(
-          <ChildIncidentHistory canView parentUpdatedAt={history[0].when} />
+    it.each([undefined, []])(
+      'should show an empty-history message for %p',
+      (emptyHistory) => {
+        render(
+          withAppContext(
+            <ChildIncidentHistory
+              canView
+              history={emptyHistory}
+              parentUpdatedAt={history[0].when}
+            />
+          )
         )
-      )
 
-      expect(screen.queryByText(NEW_EVENT)).not.toBeInTheDocument()
-      expect(screen.queryByText(OLD_EVENT)).not.toBeInTheDocument()
-      expect(
-        screen.queryByRole('link', { name: 'Toon geschiedenis' })
-      ).not.toBeInTheDocument()
-    })
+        expect(
+          screen.getByText('Geen geschiedenis beschikbaar')
+        ).toBeInTheDocument()
+        expect(
+          screen.queryByText('Geen nieuwe wijzigingen')
+        ).not.toBeInTheDocument()
+        expect(screen.queryByText(NEW_EVENT)).not.toBeInTheDocument()
+        expect(screen.queryByText(OLD_EVENT)).not.toBeInTheDocument()
+        expect(
+          screen.queryByRole('link', { name: 'Toon geschiedenis' })
+        ).not.toBeInTheDocument()
+      }
+    )
   })
 
   describe('user has no permission to view incident', () => {
@@ -97,6 +110,9 @@ describe('<ChildIncidentHistory />', () => {
           'Je hebt geen toestemming om meldingen in deze categorie te bekijken'
         )
       ).toBeInTheDocument()
+      expect(
+        screen.queryByText('Geen geschiedenis beschikbaar')
+      ).not.toBeInTheDocument()
     })
   })
 
@@ -114,6 +130,9 @@ describe('<ChildIncidentHistory />', () => {
 
       expect(screen.queryAllByRole('listitem')).toHaveLength(0)
       expect(screen.queryByText('Geen nieuwe wijzigingen')).toBeInTheDocument()
+      expect(
+        screen.queryByText('Geen geschiedenis beschikbaar')
+      ).not.toBeInTheDocument()
     })
 
     it('should render toggle to show all history', () => {

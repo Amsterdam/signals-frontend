@@ -99,7 +99,11 @@ const ChildIncidentHistory: FunctionComponent<ChildIncidentHistoryProps> = ({
       {canView ? (
         <Fragment>
           {recentHistory.length === 0 && (
-            <StyledParagraph light>Geen nieuwe wijzigingen</StyledParagraph>
+            <StyledParagraph light>
+              {history.length === 0
+                ? 'Geen geschiedenis beschikbaar'
+                : 'Geen nieuwe wijzigingen'}
+            </StyledParagraph>
           )}
 
           {shownHistory.length !== 0 && (
