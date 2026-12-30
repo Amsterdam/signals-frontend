@@ -12,7 +12,6 @@ import AssetSelectContext from 'signals/incident/components/form/MapSelectors/As
 import type { DataLayerProps } from 'signals/incident/components/form/MapSelectors/types'
 
 import { NO_DATA, WfsDataProvider } from './context'
-import { isCaterpillarCategory } from './utils/is-caterpillar-category'
 import { mapCaterpillarFeatures } from './utils/map-caterpillar-features'
 import { mapDataToSelectableFeature } from './utils/map-data-to-selectable-feature'
 import useBoundingBox from '../../../hooks/useBoundingBox'
@@ -88,14 +87,15 @@ const WfsLayer: FunctionComponent<WfsLayerProps> = ({
     request
       .then(async (result) => result.json())
       .then((result) => {
-        // to handle errors from the caterpillar api
         if (result.error) {
           // eslint-disable-next-line no-console
           console.error('Unhandled Error in wfs call', result.error.message)
         } else {
           let mappedResult = result
 
-          if (isCaterpillarCategory(result.features[0])) {
+          if (
+            meta.featureTypes.some(({ typeValue }) => typeValue === 'Eikenboom')
+          ) {
             mappedResult = mapCaterpillarFeatures(result)
           }
 

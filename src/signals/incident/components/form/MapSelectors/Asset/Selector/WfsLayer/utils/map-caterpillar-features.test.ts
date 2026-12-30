@@ -1,72 +1,41 @@
-import { UNREGISTERED_TYPE } from 'signals/incident/components/form/MapSelectors/constants'
-
 import { mapCaterpillarFeatures } from './map-caterpillar-features'
-import { mockCaterpillarFeatureGeo } from './test/mock-objects'
 
-describe('mapDataToSelectableFeature', () => {
-  it('should return an array of SelectableFeatures', () => {
-    const result = mapCaterpillarFeatures({
-      features: mockCaterpillarFeatureGeo,
-    })
+describe('mapCaterpillarFeatures', () => {
+  it('maps WFS oaks to numeric tree IDs and the caterpillar properties', () => {
+    const feature = {
+      type: 'Feature' as const,
+      id: 'stamgegevens.919969',
+      geometry: {
+        type: 'Point' as const,
+        coordinates: [4.875402443819858, 52.36091050997628],
+      },
+      properties: {
+        id: 919969,
+        soortnaam: 'Quercus palustris',
+        soortnaam_kort: 'Quercus',
+        type_soortnaam: 'Bomen',
+      },
+    }
 
-    expect(result).toEqual({
+    expect(mapCaterpillarFeatures({ features: [feature] })).toEqual({
       features: [
         {
-          id: 4108613,
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [52.38632248, 4.87543579] },
+          ...feature,
+          id: 919969,
           properties: {
-            species: 'Quercus robur',
+            ...feature.properties,
+            species: 'Quercus palustris',
             type: 'Eikenboom',
-            id: 4108613,
-          },
-        },
-        {
-          id: 4108614,
-          type: 'Feature',
-          geometry: { type: 'Point', coordinates: [52.3863225, 4.8754357] },
-          properties: {
-            species: 'Quercus robur',
-            type: 'Eikenboom',
-            id: 4108614,
           },
         },
       ],
     })
+    expect(feature.id).toBe('stamgegevens.919969')
   })
 
-  it('should not map when type property already exists', () => {
-    const result = mapCaterpillarFeatures({
-      features: [
-        {
-          id: 4108613,
-          type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [52.38632248, 4.87543579],
-          },
-          properties: {
-            species: 'Quercus robur',
-            id: 4108613,
-            type: UNREGISTERED_TYPE,
-          },
-        },
-      ],
-    })
+  it('handles an empty viewport and preserves collection metadata', () => {
+    const result = { features: [], numberReturned: 0 }
 
-    expect(result).toEqual({
-      features: [
-        {
-          geometry: { coordinates: [52.38632248, 4.87543579], type: 'Point' },
-          id: 4108613,
-          properties: {
-            id: 4108613,
-            species: 'Quercus robur',
-            type: 'not-on-map',
-          },
-          type: 'Feature',
-        },
-      ],
-    })
+    expect(mapCaterpillarFeatures(result)).toEqual(result)
   })
 })
