@@ -3,6 +3,7 @@ import type {
   FeatureType,
 } from 'signals/incident/components/form/MapSelectors/types'
 
+import { mapCaterpillarFeatures } from './map-caterpillar-features'
 import { mapDataToSelectableFeature } from './map-data-to-selectable-feature'
 import {
   mockContainerFeatureTypes,
@@ -80,6 +81,43 @@ describe('mapDataToSelectableFeature', () => {
         status: undefined,
         label: 'Eikenboom - 4108614',
         coordinates: { lat: 52.3863225, lng: 4.8754357 },
+      },
+    ])
+  })
+
+  it('makes WFS oaks selectable using the numeric tree ID rather than the WFS ID', () => {
+    const { features } = mapCaterpillarFeatures({
+      features: [
+        {
+          type: 'Feature',
+          id: 'stamgegevens.919969',
+          geometry: {
+            type: 'Point',
+            coordinates: [4.875402443819858, 52.36091050997628],
+          },
+          properties: {
+            id: 919969,
+            soortnaam: 'Quercus palustris',
+            soortnaam_kort: 'Quercus',
+            type_soortnaam: 'Bomen',
+          },
+        },
+      ],
+    })
+
+    expect(
+      mapDataToSelectableFeature(features, mockCaterpillarFeatureTypes)
+    ).toEqual([
+      {
+        id: '919969',
+        type: 'Eikenboom',
+        description: 'Eikenboom',
+        status: undefined,
+        label: 'Eikenboom - 919969',
+        coordinates: {
+          lat: 52.36091050997628,
+          lng: 4.875402443819858,
+        },
       },
     ])
   })

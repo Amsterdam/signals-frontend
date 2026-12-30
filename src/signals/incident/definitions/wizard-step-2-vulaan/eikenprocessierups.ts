@@ -17,7 +17,8 @@ const options: Pick<IconOptions, 'className' | 'iconSize'> = {
   iconSize: [ICON_SIZE, ICON_SIZE],
 }
 
-const configuration = appConfiguration as unknown as typeof ConfigurationType
+const configuration = appConfiguration as typeof appConfiguration &
+  typeof ConfigurationType
 
 export const controls = {
   extra_eikenprocessierups: {
@@ -35,6 +36,8 @@ export const controls = {
       shortLabel: 'Boom',
       pathMerge: 'extra_properties',
       endpoint: configuration.map.layers.eikenprocessierups,
+      wfsFilter:
+        '<PropertyIsEqualTo><PropertyName>soortnaam_kort</PropertyName><Literal>Quercus</Literal></PropertyIsEqualTo><BBOX><PropertyName>geometrie</PropertyName><gml:Envelope srsName="{srsName}"><lowerCorner>{west} {south}</lowerCorner><upperCorner>{east} {north}</upperCorner></gml:Envelope></BBOX>',
       maxNumberOfAssets:
         configuration.map.options?.maxNumberOfAssets.eikenProcessierups,
       featureTypes: [
